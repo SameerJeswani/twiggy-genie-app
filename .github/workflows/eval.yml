@@ -1,0 +1,33 @@
+name: eval
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python eval.py
+      - name: Save results in README
+        if: always()
+        run: |
+          test -f eval_results.md || exit 0
+          python - <<'E'
+          import datetime, re
+          results = open("eval_results.md").read().strip()
+          note = f"Run on {datetime.date.today()} with GitHub Actions against the live app."
+          readme = open("README.md").read()
+          readme = re.sub(r"(#+ Eval results\n).*?(?=\n## |\Z)", lambda m: f"{m[1]}\n{note}\n\n{results}\n", readme, flags=re.S)
+          open("README.md", "w").write(readme)
+          E
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "Add eval results"
+          git pull --rebase
+          git push
