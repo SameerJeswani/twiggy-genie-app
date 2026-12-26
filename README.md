@@ -53,7 +53,7 @@ cp .env.example .env           # set LLM_API_KEY and LLM_MODEL
 python web.py                  # http://localhost:8000
 ```
 
-The live app uses `openai/gpt-oss-120b` on Groq.
+The live app uses `openai/gpt-oss-120b` on Groq and switches to `openai/gpt-oss-20b` when the free limit is hit (set `LLM_FALLBACK` to change it).
 
 ## Deploy
 

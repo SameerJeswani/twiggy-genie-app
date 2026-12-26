@@ -2,7 +2,7 @@
 import json, os, threading, time
 os.environ.update(DB=":memory:", PORT="8765", LLM_API_KEY="x", LLM_MODEL="fake", NO_PROXY="127.0.0.1")
 from types import SimpleNamespace as N
-import httpx, uvicorn
+import httpx, openai, uvicorn
 import agent, core, web
 
 DISH = next(d for d in core.D.values() if d["veg_type"] == "veg" and not d["allergens"]
@@ -10,7 +10,9 @@ DISH = next(d for d in core.D.values() if d["veg_type"] == "veg" and not d["alle
 
 class FakeLLM:
     def __init__(self, **_): self.chat = N(completions=self)
-    async def create(self, messages, **_):
+    async def create(self, messages, model, **_):
+        if model == "fake":  # the main model is always rate limited here
+            raise openai.RateLimitError("limit", body=None, response=httpx.Response(429, request=httpx.Request("POST", "http://x")))
         name, args = ("preview_order", {}) if messages[-1]["role"] == "tool" else ("add_to_cart", {"dish_id": DISH["id"]})
         async def gen():
             call = N(index=0, id=name, function=N(name=name, arguments=json.dumps(args)))
@@ -35,4 +37,6 @@ def test_orders_only_after_yes(monkeypatch):
     assert httpx.post(B + "/mcp").status_code == 401
     assert httpx.get(B + "/").status_code == 200
     assert "token" in httpx.post(B + "/api/login", json={"email": "demo@genie.test", "password": "demo12345"}).json()
+    monkeypatch.setenv("LLM_FALLBACK", "fake")
+    assert "limit is used up" in say("dosa please")
     srv.should_exit = True

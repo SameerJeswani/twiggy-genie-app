@@ -2,7 +2,7 @@
 import json, os, re
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, RateLimitError
 import core
 
 SYSTEM = """You are Genie, Twiggy's ordering agent. Use the tools and never invent dishes or ids.
@@ -57,8 +57,15 @@ async def run(token, text):
             llm = AsyncOpenAI(base_url=os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1"), api_key=os.environ["LLM_API_KEY"])
             for _ in range(10):
                 said, calls = "", {}
-                stream = await llm.chat.completions.create(model=os.environ["LLM_MODEL"], messages=s["msgs"], tools=tools,
-                                                           temperature=0, stream=True, stream_options={"include_usage": True})
+                # Free-tier limits are per model, so a second model takes over when the first is used up.
+                models = [os.environ["LLM_MODEL"], os.getenv("LLM_FALLBACK", "openai/gpt-oss-20b")]
+                for model in models:
+                    try:
+                        stream = await llm.chat.completions.create(model=model, messages=s["msgs"], tools=tools,
+                                                                   temperature=0, stream=True, stream_options={"include_usage": True})
+                        break
+                    except RateLimitError:
+                        if model == models[-1]: raise
                 async for ch in stream:
                     if ch.usage: yield sse(usage=[ch.usage.prompt_tokens, ch.usage.completion_tokens])
                     if not ch.choices: continue
@@ -94,4 +101,6 @@ async def run(token, text):
                     return
             yield say("I could not finish that. Please rephrase.")
     except Exception as e:
-        yield sse(text=f"Error: {e!r}")
+        print("chat error:", repr(e), flush=True)  # details stay in the server log
+        yield sse(text="Error: RateLimitError. The free AI limit is used up, please try again later."
+                  if "RateLimitError" in repr(e) else "Error: something went wrong, please try again.")
