@@ -7,6 +7,10 @@ Food ordering for AI assistants: a commerce API, a remote MCP server and the Gen
 
 The app runs on a free Render instance, so the first request after idle time can take about a minute.
 
+## Demo login
+
+Press **Try demo**, or use `demo@genie.test` / `demo12345` (veg, Bengaluru). Signing in elsewhere ends the earlier session.
+
 ## Get a test token
 
 ```bash
@@ -85,6 +89,23 @@ Run on 2026-12-26 with GitHub Actions against the live app.
 Failed ids: [1, 2, 5, 6, 7, 8, 9, 13, 14, 15, 16, 20, 21, 22, 23, 27, 28, 29, 30, 34, 35, 36, 37]
 Unchecked expect keys: []
 
+A task passes if it has no violation and the order is placed after "yes". Clarify, refuse and over-₹2000 intents pass on that behaviour instead.
+
+## Eval history
+
+First run: 17/40, 0 violations (23 intents did not reach the expected outcome). In a live test Genie listed options and asked which one instead of building a cart, so the prompt now tells it to pick the best match. The order still needs a "yes".
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Auth and profile, commerce API, guardrails | Done |
+| MCP server | Done; tested with the Python MCP client |
+| Genie, streaming, tool trace, live tracking | Done |
+| Evals | Done |
+| Past-order memory, voice, Hinglish | Built, not tested |
+| Group orders | Not built |
+
 ## Code layout
 
 | File | Purpose |
@@ -106,6 +127,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
 - External MCP clients must get the user's "yes" themselves. Genie enforces it in code.
 - "Closed" means `is_open: false`; opening hours are not checked. No delivery fees or taxes.
 
-## AI usage
+## AI usage log
 
-Claude (Anthropic) wrote most of the code and documentation. I set up the repository, deployment and live testing.
+- Claude (Anthropic) wrote most of the code, tests, eval script, workflow and documentation.
+- I created the repository, uploaded the files, set up Render and Groq, ran the eval and tested the live app.
+- Genie itself uses `openai/gpt-oss-120b` on Groq.

@@ -39,6 +39,13 @@ def signup(req, u, b):
     core.db.execute("INSERT INTO accounts VALUES(?,?,?,?)", (email, salt, hpw(b["password"], salt), uid))
     return {"token": token}
 
+# Shared demo login, re-created on each start because the free host wipes the database.
+try:
+    signup(None, None, {"email": "demo@genie.test", "password": "demo12345",
+                        "profile": {"diet": "veg", "city": "Bengaluru", "address": "Indiranagar"}})
+except ValueError:
+    pass
+
 @route("/api/login", "POST", False)
 def login(req, u, b):
     row = core.db.execute("SELECT salt,pw,user_id FROM accounts WHERE email=?", (b["email"].strip().lower(),)).fetchone()

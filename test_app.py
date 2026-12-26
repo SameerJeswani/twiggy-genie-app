@@ -34,4 +34,5 @@ def test_orders_only_after_yes(monkeypatch):
     assert httpx.get(B + "/api/cart", headers=h).json()["items"] == []
     assert httpx.post(B + "/mcp").status_code == 401
     assert httpx.get(B + "/").status_code == 200
+    assert "token" in httpx.post(B + "/api/login", json={"email": "demo@genie.test", "password": "demo12345"}).json()
     srv.should_exit = True
