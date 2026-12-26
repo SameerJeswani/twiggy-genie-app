@@ -12,7 +12,7 @@ def chat(h, msg):
         return [json.loads(l[6:]) for l in r.iter_lines() if l.startswith("data: ")]
 
 rows, unknown = [], set()
-for it in json.load(open("data/intents.json")):
+for it in json.load(open("intents.json")):
     p, e = it["profile"], it["expect"]
     unknown |= set(e) - KNOWN
     h = {"Authorization": "Bearer " + httpx.post(B + "/api/eval/token", json=p).json()["token"]}
