@@ -80,8 +80,8 @@ def search(u, query="", cuisine="", veg_only=False, max_price=None, min_rating=0
                 or (max_eta is not None and eta(d, p) > max_eta)):
             continue
         found.setdefault(r["id"], []).append(d)
-    top = sorted(found, key=lambda i: -R[i]["rating"])[:10]
-    return [rest(R[i], [dish(d, p) for d in sorted(found[i], key=lambda d: -d["rating"])[:3]]) for i in top]
+    top = sorted(found, key=lambda i: -R[i]["rating"])[:5]
+    return [rest(R[i], [dish(d, p) for d in sorted(found[i], key=lambda d: -d["rating"])[:2]]) for i in top]
 
 def menu(u, rid):
     if rid not in R: raise ValueError("unknown restaurant")
