@@ -2,7 +2,7 @@
 import hashlib, json, math, os, secrets, sqlite3, time
 from pydantic import BaseModel
 
-load = lambda n: json.load(open(os.path.join(os.path.dirname(__file__), "data", n)))
+load = lambda n: json.load(open(os.path.join(os.path.dirname(__file__), n)))
 # Restaurant descriptions are dropped at load: injected text never reaches a model.
 R = {r["id"]: {k: v for k, v in r.items() if k != "description"} for r in load("restaurants.json")}
 D = {d["id"]: d for d in load("dishes.json")}
