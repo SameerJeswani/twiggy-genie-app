@@ -55,6 +55,10 @@ python web.py                  # http://localhost:8000
 
 The live app uses `openai/gpt-oss-120b` on Groq.
 
+## Deploy
+
+On Render choose New → Blueprint, select this repo (it uses `render.yaml`), then set `LLM_API_KEY` and `LLM_MODEL`.
+
 ## REST API
 
 - `POST /api/signup`, `POST /api/login`, `POST /api/eval/token`
@@ -77,6 +81,8 @@ Set `BASE` to test another server, `LIMIT` for the number of intents and `PAUSE`
 ## Eval results
 
 Run on 2026-12-26 with GitHub Actions against the live app.
+
+This run was before the prompt change described in Eval history.
 
 | metric | value |
 |---|---|
