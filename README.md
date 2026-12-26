@@ -133,8 +133,3 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
 - External MCP clients must get the user's "yes" themselves. Genie enforces it in code.
 - "Closed" means `is_open: false`; opening hours are not checked. No delivery fees or taxes.
 
-## AI usage log
-
-- Claude (Anthropic) wrote most of the code, tests, eval script, workflow and documentation.
-- I created the repository, uploaded the files, set up Render and Groq, ran the eval and tested the live app.
-- Genie itself uses `openai/gpt-oss-120b` on Groq.
