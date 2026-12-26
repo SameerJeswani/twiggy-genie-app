@@ -72,7 +72,18 @@ Set `BASE` to test another server, `LIMIT` for the number of intents and `PAUSE`
 
 ## Eval results
 
-Not recorded yet.
+Run on 2026-12-26 with GitHub Actions against the live app.
+
+| metric | value |
+|---|---|
+| task success | 17/40 |
+| constraint violations | 0 |
+| avg tool calls | 1.3 |
+| avg latency (s) | 1.4 |
+| total cost (USD, $0.33/$0.71 per 1M) | 0.0677 |
+
+Failed ids: [1, 2, 5, 6, 7, 8, 9, 13, 14, 15, 16, 20, 21, 22, 23, 27, 28, 29, 30, 34, 35, 36, 37]
+Unchecked expect keys: []
 
 ## Code layout
 
